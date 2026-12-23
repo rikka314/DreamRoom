@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self' blob: 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' blob:; img-src blob: data:; worker-src blob:">
+<meta name="theme-color" content="#151616">
+<link rel="icon" href="data:,">
+<title>DreamRoom</title>
+<style id="welcome">
+*{box-sizing:border-box}
+body{margin:0;background:#141514;color:#faefdb;font:15px/1.7 'Microsoft YaHei',sans-serif}
+main{position:relative;isolation:isolate;min-height:100vh;min-height:100svh;display:grid;place-content:center;padding:32px 24px;text-align:center;overflow:hidden;background:radial-gradient(ellipse at 50% 70%,#472e20 0,transparent 49%),linear-gradient(165deg,#191f22,#161515 48%,#0e1010)}
+main:before{position:absolute;content:"";inset:0;opacity:.13;z-index:-1;background:repeating-linear-gradient(105deg,transparent 0 48px,#e4b58526 49px 50px,transparent 50px 64px);mask-image:linear-gradient(155deg,#000,transparent 41%)}
+article{width:min(380px,calc(100vw - 48px))}
+svg{width:172px;max-width:50vw;display:block;margin:0 auto}
+h1{font:normal clamp(40px,9vw,58px)/1.1 Georgia,serif;letter-spacing:-.03em;margin:12px 0 18px}
+p{font-size:14px;color:#e6d7c3;margin:0 0 24px}
+form{display:flex;border:1px solid #ebcca54d;border-radius:10px;padding:5px;background:#0f10115c}
+form:focus-within{border-color:#f2c595}
+input{flex:1;min-width:0;padding:10px;color:inherit;background:none;font:inherit;font-size:14px;border:0;outline:none}
+input::placeholder{color:#bba995}
+button{cursor:pointer;color:#2a2016;background:#efc591;border:0;border-radius:6px;padding:10px 21px;font:bold 14px sans-serif}
+small{display:block;color:#baa995;font-size:12px;margin-top:24px;letter-spacing:.07em}
+progress{width:100%;height:4px;border:none;accent-color:#f5ca96}
+progress::-webkit-progress-bar{background:#ffffff22}
+progress::-webkit-progress-value{background:#f5ca96}
+[hidden]{display:none}
+</style>
+</head>
+<body>
+<main id="doorway" data-revision="39acc899ea8bb451" data-directory="b44affdb8d8e4f00813f107c.bin">
+<article>
+<svg viewBox="0 0 216 168" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#252f3a"/><stop offset="1" stop-color="#c07754"/></linearGradient>
+    <radialGradient id="glow"><stop stop-color="#ffdba9" stop-opacity=".5"/><stop offset="1" stop-color="#ffaf62" stop-opacity="0"/></radialGradient>
+  </defs>
+  <circle cx="111" cy="94" r="70" fill="url(#glow)"/>
+  <path d="M58 142V64a50 50 0 0 1 100 0v78Z" fill="url(#sky)" stroke="#e5bb8a" stroke-width="1.4"/>
+  <path d="M52 142V64a56 56 0 0 1 112 0v78" stroke="#c69766" opacity=".46"/>
+  <circle cx="130" cy="55" r="13" fill="#ffe6b6"/>
+  <path d="M58 85l15-9 20 15 19-9 9 2 37-19v76H58Z" fill="#493f42"/>
+  <path d="M58 105l32-13 28 7 40-17v60H58Z" fill="#292727"/>
+  <path stroke="#282626" stroke-width="3" d="M108 14v127M58 79h100"/>
+  <path d="M43 114h130m-122 0v28m114-28v28M73 98h27v12H73Zm43 0h27v12h-27ZM86 110v4m43-4v4" stroke="#cb9d75" fill="#211e1c" stroke-linejoin="round"/>
+  <path d="M28 142h160M66 149h84m-66 6h48" stroke="#c39564" opacity=".68"/>
+  <path fill="#f7cd91" d="m82 42 1.5 4.5L88 48l-4.5 1.5L82 54l-1.5-4.5L76 48l4.5-1.5ZM92 65l1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/>
+</svg>
+<h1>DreamRoom</h1>
+<p id="status" role="status">请用完整邀请链接打开房间</p>
+<form id="invite" hidden>
+  <input type="password" id="code" autocomplete="off" required aria-label="邀请链接" placeholder="粘贴完整邀请链接" spellcheck="false">
+  <button type="submit">进入</button>
+</form>
+<progress id="download" hidden max="1" value="0" aria-label="载入房间"></progress>
+<button id="retry" hidden>重新载入</button>
+<small>建议在电脑上用 Chrome 或 Edge 打开</small>
+</article>
+</main>
+<script src="./open.js?v=39acc899ea8bb451"></script>
+</body>
+</html>

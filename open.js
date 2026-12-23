@@ -20,7 +20,7 @@
   }
   addEventListener('hashchange',()=>location.reload())
 
-  async function download(file,key,label){
+  async function download(file,key,label,build=revision){
     if(!/^[a-f0-9]{24}\.bin$/.test(file))throw Error('Bad filename')
     for(let attempt=0;attempt<3;attempt++){
       try{
@@ -28,7 +28,7 @@
         if(!response.ok)throw Error('Download failed')
         const bytes=new Uint8Array(await response.arrayBuffer())
         const options={name:'AES-GCM',iv:bytes.subarray(0,12),
-          additionalData:encoder.encode('DreamRoom/'+revision+'/'+label)}
+          additionalData:encoder.encode('DreamRoom/'+build+'/'+label)}
         return await crypto.subtle.decrypt(options,key,bytes.subarray(12))
       }catch(error){
         if(attempt===2||error.name==='OperationError')throw error
@@ -62,7 +62,7 @@
       const topic=new Uint8Array(await crypto.subtle.deriveBits(params('topic'),source,192))
       window.roomNetwork={key:sessionKey,topic:'dr/v1/'+Array.from(topic,v=>v.toString(16).padStart(2,'0')).join('')}
       const stream=new Blob([directoryData]).stream().pipeThrough(new DecompressionStream('gzip'))
-      const {parts,index,size}=await new Response(stream).json()
+      const {parts,index,size,wardrobe}=await new Response(stream).json()
       let cursor=0,done=0
       const blocks=new Array(parts.length)
       progress.hidden=false
@@ -81,7 +81,7 @@
       await Promise.all(Array.from({length:4},worker))
       if(done!==size)throw Error('Incomplete room')
       status.textContent='正在布置房间…'
-      await launch(new Blob(blocks),index)
+      await launch(new Blob(blocks),index,wardrobe,key)
     }catch(e){
       progress.hidden=true
       if(!verified&&e.name==='OperationError'){
@@ -95,13 +95,34 @@
     }
   }
 
-  async function launch(pack,index){
+  async function launch(pack,index,wardrobe,key){
     const files=new Map(),imports=Object.create(null)
     const slice=([mime,offset,length])=>pack.slice(offset,offset+length,mime)
     for(const [name,record] of Object.entries(index)){
       const url=URL.createObjectURL(slice(record))
       if(record[0]==='text/javascript')imports[name==='data/three.module.min.js'?'three':'room/'+name]=url
       else files.set(name,url)
+    }
+    const pending=new Map(),loaded=new Set()
+    async function retrieve(id){
+      const item=wardrobe[id]
+      const bytes=await download(item.file,key,'looks/'+id,config.revision)
+      if(bytes.byteLength!==item.bytes)throw Error('Incomplete character')
+      const blob=new Blob([bytes])
+      for(const [path,[type,start,length]] of Object.entries(item.assets)){
+        files.set(path,URL.createObjectURL(blob.slice(start,start+length,type)))
+      }
+      loaded.add(id)
+    }
+    window.roomLooks={
+      sizes:Object.fromEntries(Object.entries(wardrobe).filter(([id])=>id!=='preview').map(([id,v])=>[id,v.bytes])),
+      ready:id=>loaded.has(id),
+      load(id){
+        if(!Object.hasOwn(wardrobe,id))return Promise.reject(Error('Unknown character'))
+        if(loaded.has(id))return Promise.resolve()
+        if(!pending.has(id))pending.set(id,retrieve(id).finally(()=>pending.delete(id)))
+        return pending.get(id)
+      }
     }
     window.roomAsset=key=>{
       const url=files.get(key.replace(/^\.\//,''))

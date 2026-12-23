@@ -1,7 +1,10 @@
 // Only the HTML and this loader are public plaintext. No analytics or external scripts.
 ;(()=>{
   const byId=id=>document.getElementById(id)
-  const {revision,directory}=byId('doorway').dataset
+  const config=byId('doorway').dataset
+  const mobile=window.roomPhone=matchMedia('(pointer:coarse)').matches||new URLSearchParams(location.search).has('mobile')
+  const directory=mobile?config.phone:config.directory
+  const revision=config.revision+(mobile?'/phone':'')
   const status=byId('status'),invite=byId('invite'),progress=byId('download')
   const encoder=new TextEncoder(), decoder=new TextDecoder()
   const valid=/^[A-Za-z0-9_-]{43}$/
@@ -36,7 +39,7 @@
 
   async function start(token){
     if(!crypto.subtle||!window.DecompressionStream||!AbortSignal.timeout){
-      status.textContent='请用桌面版 Chrome 或 Edge 打开链接'
+      status.textContent='请用较新版本的 Chrome、Safari 或 Edge 打开链接'
       return
     }
     if(!valid.test(token)){
@@ -50,9 +53,14 @@
     try{
       const raw=Uint8Array.from(atob(token.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0))
       const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt'])
+      const source=await crypto.subtle.importKey('raw',raw,'HKDF',false,['deriveKey','deriveBits'])
       raw.fill(0)
       const directoryData=await download(directory,key,'directory')
       verified=true
+      const params=purpose=>({name:'HKDF',hash:'SHA-256',salt:encoder.encode('DreamRoom/duet/v1'),info:encoder.encode(purpose)})
+      const sessionKey=await crypto.subtle.deriveKey(params('state'),source,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+      const topic=new Uint8Array(await crypto.subtle.deriveBits(params('topic'),source,192))
+      window.roomNetwork={key:sessionKey,topic:'dr/v1/'+Array.from(topic,v=>v.toString(16).padStart(2,'0')).join('')}
       const stream=new Blob([directoryData]).stream().pipeThrough(new DecompressionStream('gzip'))
       const {parts,index,size}=await new Response(stream).json()
       let cursor=0,done=0
@@ -110,6 +118,7 @@
     document.title=doc.title
     byId('welcome').textContent=css
     document.body.replaceChildren(...doc.body.childNodes)
+    document.body.classList.toggle('touch',mobile)
     await import('room/main.js')
   }
   start(location.hash.slice(1))
